@@ -1,0 +1,468 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>TOP ONE | Admin Control Panel</title>
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+
+<style>
+/* ── BASE STYLES ── */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+body { font-family: 'Inter', sans-serif; background: #060d1a; color: #f0f4ff; overflow: hidden; display: flex; height: 100dvh; }
+
+/* ── SCROLLBAR ── */
+::-webkit-scrollbar { width: 4px; }
+::-webkit-scrollbar-thumb { background: rgba(6,182,212,0.4); border-radius: 4px; }
+
+/* ── BACKGROUND EFFECTS ── */
+.grid-bg { position: fixed; inset: 0; z-index: 0; pointer-events: none; background-image: linear-gradient(rgba(6,182,212,.03) 1px, transparent 1px), linear-gradient(90deg, rgba(6,182,212,.03) 1px, transparent 1px); background-size: 40px 40px; }
+.orb { position: fixed; border-radius: 50%; pointer-events: none; z-index: 0; filter: blur(90px); }
+.orb-1 { width: 400px; height: 400px; background: rgba(6,182,212,.05); top: -100px; left: -100px; }
+.orb-2 { width: 400px; height: 400px; background: rgba(99,102,241,.05); bottom: -100px; right: -100px; }
+
+/* ── SIDEBAR ── */
+.sidebar { width: 260px; background: rgba(8,15,29,0.9); border-right: 1px solid rgba(6,182,212,0.15); display: flex; flex-direction: column; z-index: 10; backdrop-filter: blur(10px); }
+.sidebar-header { padding: 24px; display: flex; align-items: center; gap: 12px; border-bottom: 1px solid rgba(6,182,212,0.1); }
+.brand-logo { width: 40px; height: 40px; border-radius: 50%; border: 2px solid #22d3ee; box-shadow: 0 0 15px rgba(34,211,238,0.4); }
+.brand-text h2 { font-size: 14px; font-weight: 900; letter-spacing: 0.15em; color: #fff; text-transform: uppercase; }
+.brand-text span { font-size: 10px; color: #22d3ee; letter-spacing: 0.2em; text-transform: uppercase; font-weight: 600; }
+.nav-menu { flex: 1; padding: 20px 12px; display: flex; flex-direction: column; gap: 8px; }
+.nav-item { display: flex; align-items: center; gap: 12px; padding: 14px 16px; border-radius: 12px; cursor: pointer; font-size: 12px; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; color: #64748b; transition: all 0.2s; border: 1px solid transparent; }
+.nav-item svg { width: 18px; height: 18px; stroke-width: 2.5; }
+.nav-item:hover { color: #22d3ee; background: rgba(6,182,212,0.05); }
+.nav-item.active { color: #fff; background: linear-gradient(90deg, rgba(6,182,212,0.15) 0%, transparent 100%); border-left: 3px solid #22d3ee; }
+
+/* ── MAIN CONTENT ── */
+.main-wrapper { flex: 1; display: flex; flex-direction: column; z-index: 10; position: relative; overflow: hidden; }
+.topbar { height: 70px; display: flex; align-items: center; justify-content: space-between; padding: 0 30px; border-bottom: 1px solid rgba(6,182,212,0.1); background: rgba(8,15,29,0.6); backdrop-filter: blur(10px); }
+.page-title { font-size: 18px; font-weight: 800; letter-spacing: 0.1em; color: #fff; text-transform: uppercase; display: flex; align-items: center; gap: 10px; }
+.page-title svg { color: #22d3ee; }
+.admin-badge { padding: 6px 14px; background: rgba(34,211,238,0.1); border: 1px solid rgba(34,211,238,0.3); border-radius: 100px; font-size: 10px; font-weight: 800; color: #22d3ee; letter-spacing: 0.15em; text-transform: uppercase; display: flex; align-items: center; gap: 6px; }
+.admin-badge .dot { width: 6px; height: 6px; background: #22d3ee; border-radius: 50%; box-shadow: 0 0 8px #22d3ee; animation: pulse 2s infinite; }
+
+.content-area { flex: 1; padding: 30px; overflow-y: auto; display: none; flex-direction: column; gap: 24px; }
+.content-area.active { display: flex; animation: fadeUp 0.4s ease forwards; }
+
+/* ── DASHBOARD CARDS ── */
+.stats-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 20px; }
+.stat-card { background: rgba(10,22,40,0.7); border: 1px solid rgba(6,182,212,0.15); border-radius: 16px; padding: 24px; position: relative; overflow: hidden; box-shadow: 0 10px 30px rgba(0,0,0,0.2); }
+.stat-card::before { content:''; position:absolute; top:0; left:0; width:100%; height:2px; background: linear-gradient(90deg, #22d3ee, transparent); }
+.stat-title { font-size: 11px; font-weight: 600; color: #94a3b8; letter-spacing: 0.1em; text-transform: uppercase; margin-bottom: 8px; }
+.stat-value { font-size: 32px; font-weight: 900; color: #fff; }
+.stat-value.cyan { color: #22d3ee; text-shadow: 0 0 15px rgba(34,211,238,0.4); }
+
+/* ── SECTIONS & PANELS ── */
+.panel { background: rgba(10,22,40,0.7); border: 1px solid rgba(6,182,212,0.15); border-radius: 16px; padding: 24px; box-shadow: 0 10px 30px rgba(0,0,0,0.2); backdrop-filter: blur(10px); }
+.panel-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; padding-bottom: 15px; border-bottom: 1px solid rgba(6,182,212,0.1); }
+.panel-title { font-size: 14px; font-weight: 800; color: #fff; letter-spacing: 0.1em; text-transform: uppercase; }
+
+/* ── FORMS & BUTTONS ── */
+.form-group { display: flex; gap: 15px; align-items: flex-end; }
+.input-box { display: flex; flex-direction: column; gap: 8px; flex: 1; }
+.input-box label { font-size: 11px; color: #94a3b8; font-weight: 600; letter-spacing: 0.1em; text-transform: uppercase; }
+.input-box select, .input-box input { width: 100%; background: rgba(6,13,26,0.8); border: 1px solid rgba(71,85,105,0.5); padding: 14px 16px; border-radius: 10px; color: #fff; font-family: monospace; font-size: 14px; outline: none; transition: 0.3s; }
+.input-box select:focus, .input-box input:focus { border-color: #22d3ee; box-shadow: 0 0 10px rgba(34,211,238,0.2); }
+
+.btn { padding: 14px 24px; border-radius: 10px; font-family: 'Inter', sans-serif; font-size: 12px; font-weight: 800; letter-spacing: 0.15em; text-transform: uppercase; cursor: pointer; border: none; transition: all 0.2s; display: flex; align-items: center; justify-content: center; gap: 8px; }
+.btn-primary { background: linear-gradient(135deg, #38bdf8 0%, #0ea5e9 100%); color: #060d1a; box-shadow: 0 4px 15px rgba(14,165,233,0.4); }
+.btn-primary:hover { transform: translateY(-2px); box-shadow: 0 6px 20px rgba(14,165,233,0.6); }
+.btn-danger { background: rgba(244,63,94,0.1); color: #fca5a5; border: 1px solid rgba(244,63,94,0.3); }
+.btn-danger:hover { background: rgba(244,63,94,0.2); }
+.btn-outline { background: transparent; border: 1px solid rgba(6,182,212,0.3); color: #22d3ee; }
+.btn-outline:hover { background: rgba(6,182,212,0.1); }
+
+/* ── KEY LIST TABLE ── */
+.key-list { display: flex; flex-direction: column; gap: 10px; }
+.key-row { background: rgba(6,13,26,0.6); border: 1px solid rgba(71,85,105,0.3); border-radius: 12px; padding: 16px; display: flex; align-items: center; justify-content: space-between; transition: 0.2s; }
+.key-row:hover { border-color: rgba(6,182,212,0.4); background: rgba(10,22,40,0.8); }
+.key-info { display: flex; flex-direction: column; gap: 6px; }
+.key-code { font-family: monospace; font-size: 16px; font-weight: 800; color: #fff; letter-spacing: 0.05em; display: flex; align-items: center; gap: 10px; }
+.key-details { font-size: 11px; color: #64748b; font-weight: 500; display: flex; gap: 15px; }
+.key-details span { display: flex; align-items: center; gap: 4px; }
+.key-details strong { color: #94a3b8; }
+.badge { padding: 4px 10px; border-radius: 6px; font-size: 9px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.1em; }
+.badge-active { background: rgba(52,211,153,0.1); color: #34d399; border: 1px solid rgba(52,211,153,0.2); }
+.badge-expired { background: rgba(244,63,94,0.1); color: #fca5a5; border: 1px solid rgba(244,63,94,0.2); }
+.key-actions { display: flex; gap: 8px; }
+.icon-btn { width: 36px; height: 36px; border-radius: 8px; display: flex; align-items: center; justify-content: center; cursor: pointer; border: 1px solid transparent; transition: 0.2s; background: rgba(255,255,255,0.03); }
+.icon-btn svg { width: 16px; height: 16px; }
+.icon-copy { color: #38bdf8; border-color: rgba(56,189,248,0.2); }
+.icon-reset { color: #fbbf24; border-color: rgba(251,191,36,0.2); }
+.icon-del { color: #f43f5e; border-color: rgba(244,63,94,0.2); }
+.icon-btn:hover { background: rgba(255,255,255,0.1); transform: translateY(-2px); }
+
+/* ── TOGGLE SWITCH (MAINTENANCE) ── */
+.toggle-wrapper { display: flex; align-items: center; justify-content: space-between; padding: 20px; background: rgba(6,13,26,0.6); border: 1px solid rgba(71,85,105,0.3); border-radius: 12px; }
+.toggle-text h3 { font-size: 15px; color: #fff; margin-bottom: 4px; }
+.toggle-text p { font-size: 11px; color: #64748b; }
+.switch { position: relative; display: inline-block; width: 56px; height: 30px; }
+.switch input { opacity: 0; width: 0; height: 0; }
+.slider { position: absolute; cursor: pointer; top: 0; left: 0; right: 0; bottom: 0; background-color: rgba(255,255,255,0.1); transition: .4s; border-radius: 30px; border: 1px solid rgba(255,255,255,0.2); }
+.slider:before { position: absolute; content: ""; height: 22px; width: 22px; left: 3px; bottom: 3px; background-color: #94a3b8; transition: .4s; border-radius: 50%; }
+input:checked + .slider { background-color: rgba(34,211,238,0.2); border-color: #22d3ee; box-shadow: 0 0 15px rgba(34,211,238,0.3); }
+input:checked + .slider:before { transform: translateX(26px); background-color: #22d3ee; box-shadow: 0 0 10px #22d3ee; }
+
+/* ── TOAST NOTIFICATION ── */
+#toast { position: fixed; bottom: 30px; right: 30px; background: rgba(8,15,29,0.95); border: 1px solid #22d3ee; box-shadow: 0 10px 30px rgba(34,211,238,0.2); padding: 14px 24px; border-radius: 12px; font-size: 13px; font-weight: 600; color: #fff; display: flex; align-items: center; gap: 10px; transform: translateX(150%); transition: transform 0.4s cubic-bezier(0.68, -0.55, 0.265, 1.55); z-index: 9999; }
+#toast.show { transform: translateX(0); }
+#toast svg { color: #22d3ee; }
+
+@keyframes fadeUp { from { opacity: 0; transform: translateY(15px); } to { opacity: 1; transform: translateY(0); } }
+@keyframes pulse { 0%,100% { opacity: 1; } 50% { opacity: 0.4; } }
+
+@media (max-width: 768px) {
+    body { flex-direction: column; }
+    .sidebar { width: 100%; height: auto; border-right: none; border-bottom: 1px solid rgba(6,182,212,0.15); flex-direction: row; align-items: center; justify-content: space-between; padding: 10px 20px; }
+    .sidebar-header { padding: 0; border: none; }
+    .nav-menu { flex-direction: row; padding: 0; gap: 10px; }
+    .nav-item { padding: 10px; font-size: 0; } /* Hide text on mobile nav */
+    .nav-item.active { border-left: none; border-bottom: 3px solid #22d3ee; background: rgba(6,182,212,0.1); }
+    .content-area { padding: 15px; }
+    .form-group { flex-direction: column; align-items: stretch; }
+    .key-row { flex-direction: column; align-items: flex-start; gap: 15px; }
+    .key-actions { width: 100%; justify-content: flex-end; border-top: 1px solid rgba(255,255,255,0.05); padding-top: 10px; }
+}
+</style>
+</head>
+<body>
+
+<!-- BACKGROUND -->
+<div class="grid-bg"></div>
+<div class="orb orb-1"></div>
+<div class="orb orb-2"></div>
+
+<!-- SIDEBAR -->
+<div class="sidebar">
+    <div class="sidebar-header">
+        <img src="https://i.ibb.co.com/MkSTW9Tt/IMG-20260525-220755-917.jpg" class="brand-logo" alt="Logo">
+        <div class="brand-text">
+            <h2>TOP ONE</h2>
+            <span>Admin Panel</span>
+        </div>
+    </div>
+    <div class="nav-menu">
+        <div class="nav-item active" onclick="switchView('dashboard', this)">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>
+            Dashboard
+        </div>
+        <div class="nav-item" onclick="switchView('keys', this)">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M21 2l-2 2m-7.61 7.61a5.5 5.5 0 1 1-7.778 7.778 5.5 5.5 0 0 1 7.777-7.777zm0 0L15.5 7.5m0 0l3 3L22 7l-3-3m-3.5 3.5L19 4"/></svg>
+            License Keys
+        </div>
+        <div class="nav-item" onclick="switchView('settings', this)">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06A1.65 1.65 0 0 0 15 19.4a1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+            System Settings
+        </div>
+    </div>
+</div>
+
+<!-- MAIN CONTENT -->
+<div class="main-wrapper">
+    <div class="topbar">
+        <div class="page-title" id="top-title">
+            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.5"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>
+            Dashboard Overview
+        </div>
+        <div class="admin-badge"><span class="dot"></span> Database Live</div>
+    </div>
+
+    <!-- VIEW: DASHBOARD -->
+    <div class="content-area active" id="view-dashboard">
+        <div class="stats-grid">
+            <div class="stat-card">
+                <div class="stat-title">Total Keys</div>
+                <div class="stat-value cyan" id="st-total">0</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-title">Active Keys</div>
+                <div class="stat-value" id="st-active" style="color: #34d399;">0</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-title">Expired Keys</div>
+                <div class="stat-value" id="st-expired" style="color: #f87171;">0</div>
+            </div>
+        </div>
+
+        <div class="panel">
+            <div class="panel-header">
+                <div class="panel-title">System Status</div>
+            </div>
+            <div class="toggle-wrapper" style="border:none; padding:0; background:transparent;">
+                <div class="toggle-text">
+                    <h3 style="color:#22d3ee;">Quantum Engine API</h3>
+                    <p>Connection to prediction servers is stable. Latency: 12ms.</p>
+                </div>
+                <div class="badge badge-active">ONLINE</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- VIEW: KEYS -->
+    <div class="content-area" id="view-keys">
+        <!-- Generator -->
+        <div class="panel">
+            <div class="panel-header">
+                <div class="panel-title">Generate New Key</div>
+            </div>
+            <div class="form-group">
+                <div class="input-box">
+                    <label>Duration (Days)</label>
+                    <select id="gen-duration">
+                        <option value="1">1 Day (Trial)</option>
+                        <option value="7">7 Days</option>
+                        <option value="15">15 Days</option>
+                        <option value="30" selected>30 Days (Monthly)</option>
+                        <option value="90">90 Days</option>
+                        <option value="365">365 Days (Yearly)</option>
+                    </select>
+                </div>
+                <button class="btn btn-primary" onclick="generateNewKey()">
+                    <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+                    Generate Key
+                </button>
+            </div>
+        </div>
+
+        <!-- Key List -->
+        <div class="panel">
+            <div class="panel-header">
+                <div class="panel-title">All License Keys</div>
+                <div style="font-size: 11px; color:#94a3b8;">Sorted by newest</div>
+            </div>
+            <div class="key-list" id="key-table-body">
+                <!-- Data injected via JS -->
+                <div style="text-align:center; padding: 20px; color:#64748b; font-size:12px;">Loading Database...</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- VIEW: SETTINGS -->
+    <div class="content-area" id="view-settings">
+        <div class="panel">
+            <div class="panel-header">
+                <div class="panel-title">Application Controls</div>
+            </div>
+            
+            <div class="toggle-wrapper">
+                <div class="toggle-text">
+                    <h3>Maintenance Mode</h3>
+                    <p>Enable to block user access and show the maintenance screen.</p>
+                </div>
+                <label class="switch">
+                    <input type="checkbox" id="maint-toggle" onchange="toggleMaintenance(this)">
+                    <span class="slider"></span>
+                </label>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- TOAST -->
+<div id="toast">
+    <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+    <span id="toast-msg">Success!</span>
+</div>
+
+<!-- FIREBASE & LOGIC -->
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import { getDatabase, ref, onValue, set, update, remove } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
+
+// Same config as main app
+const firebaseConfig = {
+  apiKey: "AIzaSyAgFG6lp3fzolVSUwHZ_f08aheD_HkMrJ0",
+  authDomain: "project1-250da.firebaseapp.com",
+  databaseURL: "https://project1-250da-default-rtdb.firebaseio.com",
+  projectId: "project1-250da",
+  storageBucket: "project1-250da.firebasestorage.app",
+  messagingSenderId: "133761239089",
+  appId: "1:133761239089:web:5a74f33a7321669af3ad10"
+};
+
+const app = initializeApp(firebaseConfig);
+const db = getDatabase(app);
+
+// Global State
+let allKeys = {};
+
+// View Switcher
+window.switchView = function(view, btnElement) {
+    document.querySelectorAll('.content-area').forEach(el => el.classList.remove('active'));
+    document.querySelectorAll('.nav-item').forEach(el => el.classList.remove('active'));
+    
+    document.getElementById('view-' + view).classList.add('active');
+    btnElement.classList.add('active');
+
+    const titles = {
+        'dashboard': 'Dashboard Overview',
+        'keys': 'License Key Management',
+        'settings': 'System Settings'
+    };
+    document.getElementById('top-title').innerHTML = `${btnElement.querySelector('svg').outerHTML} ${titles[view]}`;
+}
+
+// Show Toast Notification
+window.showToast = function(msg) {
+    const toast = document.getElementById('toast');
+    document.getElementById('toast-msg').innerText = msg;
+    toast.classList.add('show');
+    setTimeout(() => toast.classList.remove('show'), 3000);
+}
+
+// 1. Fetch & Listen to Database (Keys)
+onValue(ref(db, 'license_keys'), (snapshot) => {
+    if(snapshot.exists()) {
+        allKeys = snapshot.val();
+        renderDashboardStats();
+        renderKeyList();
+    } else {
+        allKeys = {};
+        renderDashboardStats();
+        document.getElementById('key-table-body').innerHTML = '<div style="text-align:center; padding: 20px; color:#64748b; font-size:12px;">No keys found in database.</div>';
+    }
+});
+
+// 2. Fetch & Listen to Maintenance Mode
+onValue(ref(db, 'system_settings/maintenance'), (snapshot) => {
+    const isMaint = snapshot.val() || false;
+    document.getElementById('maint-toggle').checked = isMaint;
+});
+
+// Calculate & Render Stats
+function renderDashboardStats() {
+    let total = 0, active = 0, expired = 0;
+    const now = Date.now();
+
+    for (let key in allKeys) {
+        total++;
+        if (allKeys[key].isActive && allKeys[key].expiresAt > now) {
+            active++;
+        } else {
+            expired++;
+        }
+    }
+
+    document.getElementById('st-total').innerText = total;
+    document.getElementById('st-active').innerText = active;
+    document.getElementById('st-expired').innerText = expired;
+}
+
+// Render Key List UI
+function renderKeyList() {
+    const container = document.getElementById('key-table-body');
+    container.innerHTML = '';
+    const now = Date.now();
+
+    // Sort keys by creation date (newest first)
+    const sortedKeys = Object.keys(allKeys).sort((a, b) => allKeys[b].createdAt - allKeys[a].createdAt);
+
+    sortedKeys.forEach(k => {
+        const data = allKeys[k];
+        const isExpired = data.expiresAt < now;
+        const statusBadge = (!data.isActive || isExpired) ? 
+            `<span class="badge badge-expired">EXPIRED</span>` : 
+            `<span class="badge badge-active">ACTIVE</span>`;
+            
+        const dateStr = new Date(data.expiresAt).toLocaleDateString('en-IN');
+        const devId = data.deviceId ? data.deviceId : 'Not Bound';
+
+        const row = document.createElement('div');
+        row.className = 'key-row';
+        row.innerHTML = `
+            <div class="key-info">
+                <div class="key-code">
+                    ${k} ${statusBadge}
+                </div>
+                <div class="key-details">
+                    <span><svg viewBox="0 0 24 24" width="12" fill="none" stroke="currentColor"><rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg> <strong>Device:</strong> ${devId}</span>
+                    <span><svg viewBox="0 0 24 24" width="12" fill="none" stroke="currentColor"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg> <strong>Expires:</strong> ${dateStr}</span>
+                </div>
+            </div>
+            <div class="key-actions">
+                <div class="icon-btn icon-copy" title="Copy Key" onclick="copyKey('${k}')">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+                </div>
+                <div class="icon-btn icon-reset" title="Reset Device ID" onclick="resetDevice('${k}')">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></svg>
+                </div>
+                <div class="icon-btn icon-del" title="Delete Key" onclick="deleteKey('${k}')">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>
+                </div>
+            </div>
+        `;
+        container.appendChild(row);
+    });
+}
+
+// Generate Random Key Format: FSK-XXXX-XXXX
+function makeId(length) {
+    let result = '';
+    const chars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789';
+    for (let i = 0; i < length; i++) result += chars.charAt(Math.floor(Math.random() * chars.length));
+    return result;
+}
+
+// ACTION: Generate Key
+window.generateNewKey = function() {
+    const days = parseInt(document.getElementById('gen-duration').value);
+    const newKey = `FSK-${makeId(4)}-${makeId(4)}`;
+    
+    const now = Date.now();
+    const exp = now + (days * 86400000); // 1 Day = 86,400,000 ms
+
+    const keyData = {
+        isActive: true,
+        createdAt: now,
+        expiresAt: exp,
+        deviceId: "" // Empty initially
+    };
+
+    set(ref(db, 'license_keys/' + newKey), keyData)
+        .then(() => showToast(`Key Created: ${newKey}`))
+        .catch(err => alert("Error creating key: " + err));
+}
+
+// ACTION: Copy Key
+window.copyKey = function(key) {
+    navigator.clipboard.writeText(key).then(() => {
+        showToast("Key Copied to Clipboard!");
+    });
+}
+
+// ACTION: Reset Device
+window.resetDevice = function(key) {
+    if(confirm(`Are you sure you want to unlink the device from key ${key}?`)) {
+        update(ref(db, 'license_keys/' + key), { deviceId: "" })
+            .then(() => showToast(`Device reset for ${key}`))
+            .catch(err => alert("Error: " + err));
+    }
+}
+
+// ACTION: Delete Key
+window.deleteKey = function(key) {
+    if(confirm(`WARNING: Are you sure you want to permanently delete key ${key}?`)) {
+        remove(ref(db, 'license_keys/' + key))
+            .then(() => showToast(`Key ${key} deleted.`))
+            .catch(err => alert("Error: " + err));
+    }
+}
+
+// ACTION: Toggle Maintenance
+window.toggleMaintenance = function(checkbox) {
+    const state = checkbox.checked;
+    set(ref(db, 'system_settings/maintenance'), state)
+        .then(() => showToast(state ? "Maintenance Mode ON" : "Maintenance Mode OFF"))
+        .catch(err => {
+            alert("Error updating maintenance mode: " + err);
+            checkbox.checked = !state; // Revert UI if error
+        });
+}
+
+</script>
+</body>
+</html>
